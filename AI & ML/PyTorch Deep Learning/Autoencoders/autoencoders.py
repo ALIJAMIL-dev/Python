@@ -82,4 +82,38 @@ class EarlyStopping: # Early stopping (Callback)
 
 # %% Model Training
 
+# Hyperparameters
+epochs = 5 # Epochs
+lr = 1e-3 # Learning Rate
+
+# Model, Loss & Optimizer
+model = AutoEncoder() # Define Model
+criterion = nn.MSELoss() 
+optimizer = optim.Adam(model.parameters(), lr = lr) # Optimizer
+early_stopping = EarlyStopping(patience=3, min_delta=0.001) # Early stopping object
+
+# Training Function
+def training(model, train_loader, optimizer, criterion, early_stopping, epochs):
+    model.train()
+    for epoch in range(epochs):
+        total_loss = 0
+        for inputs, _ in train_loader:
+            optimizer.zero_grad()
+            outputs = model(inputs)
+            loss = criterion(outputs, inputs)
+            
+            loss.backkward() # Backpropagation
+            optimizer.step() # Update Params
+            total_loss += loss.item()
+            
+        avg_loss = total_loss/len(train_loader)
+        print(f"Epoch {epoch+1}/{epochs}, Loss: {avg_loss:.5f}")
+        
+        # Early Stopping 
+        if early_stopping(avg_loss):
+            print(f"Early Stopping at epoch {epoch+1}")
+            break
+        
+training(model, train_loader, optimizer, criterion, early_stopping, epochs)
+
 # %% Model Testing
